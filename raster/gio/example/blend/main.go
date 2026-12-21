@@ -35,17 +35,9 @@ func Blend() {
 			ops.Reset()
 			dx, dy := e.Size.X, e.Size.Y
 
-			// This app demonstrates blending of a translucent highlight color on top of an opaque
-			// background color. The upper half of the window is filled using "gioui.org/op/paint"
-			// operations, while the lower half of the window is filled using "golang.org/x/image/vector".
-			// Both halves should look identical.
-
 			yellow := color.NRGBA{0xfc, 0xe9, 0x4f, 0xff}
 			highlight := color.NRGBA{0xfd, 0xee, 0x74, 0x7f}
 
-			// Upper half of the window is painted using "gioui.org/op/paint"
-			// to blend a translucent highlight color over an opaque yellow
-			// background color.
 			paint.ColorOp{Color: yellow}.Add(ops)
 			cstack := clip.Rect(image.Rect(0, 0, dx, dy/2)).Push(ops)
 			paint.PaintOp{}.Add(ops)
@@ -53,8 +45,6 @@ func Blend() {
 			paint.PaintOp{}.Add(ops)
 			cstack.Pop()
 
-			// Lower half of the window is painted using
-			// "golang.org/x/image/vector".
 			RGBA := func(c color.Color) color.RGBA {
 				return color.RGBAModel.Convert(c).(color.RGBA)
 			}

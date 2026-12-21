@@ -105,12 +105,10 @@ func CowbellIVG() ([]byte, error) {
 	type Gradient struct {
 		radial bool
 
-		// Linear gradient coefficients.
 		x1, y1 float32
 		x2, y2 float32
 		tx, ty float32
 
-		// Radial gradient coefficients.
 		cx, cy, r float32
 		transform generate.Aff3
 

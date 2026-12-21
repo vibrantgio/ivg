@@ -52,7 +52,6 @@ func Info() {
 	}
 }
 
-// InfoIVG generates ivg data bytes on the fly for the Info icon.
 func InfoIVG() ([]byte, error) {
 	enc := &encode.Encoder{}
 	gen := &generate.Generator{Destination: enc}

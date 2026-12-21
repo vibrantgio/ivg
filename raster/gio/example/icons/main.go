@@ -86,7 +86,6 @@ func Icons() {
 				return layout.Dimensions{Size: size}
 			})
 
-			// Schedule a frame refresh.
 			gtx.Execute(op.InvalidateCmd{At: time.Now().Add(500 * time.Millisecond)})
 			e.Frame(gtx.Ops)
 		}
