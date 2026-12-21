@@ -35,34 +35,21 @@ const (
 	modeDrawing
 )
 
-// Encoder is an IconVG encoder.
-//
-// The zero value is usable. Calling Reset, which is optional, sets the
-// Metadata for the subsequent encoded form. If Reset is not called before
-// other Encoder methods, the default metadata is implied.
+// The zero value is usable. If Reset is not called before other Encoder
+// methods, the default metadata is implied.
 //
 // It aims to emit byte-identical Bytes output for the same input, independent
 // of the platform (and specifically its floating-point hardware).
 type Encoder struct {
-	// HighResolutionCoordinates is whether the encoder should encode
-	// coordinate numbers for subsequent paths at the best possible resolution
-	// afforded by the underlying graphic format.
-	//
 	// By default (false), the encoder quantizes coordinates to 1/64th of a
-	// unit if possible (the default graphic size is 64 by 64 units, so
-	// 1/4096th of the default width or height). Each such coordinate can
-	// therefore be encoded in either 1 or 2 bytes. If true, some coordinates
-	// will be encoded in 4 bytes, giving greater accuracy but larger file
-	// sizes. On the Material Design icon set, the 950 or so icons take up
-	// around 40% more bytes (172K vs 123K) at high resolution.
-	//
-	// See the package documentation for more details on the coordinate number
-	// encoding format.
+	// unit if possible (the default graphic size is 64 by 64 units). Each such
+	// coordinate can therefore be encoded in either 1 or 2 bytes. If true, some
+	// coordinates will be encoded in 4 bytes, giving greater accuracy but larger
+	// file sizes.
 	HighResolutionCoordinates bool
 
-	// highResolutionCoordinates is a local copy, copied during StartPath, to
-	// avoid having to specify the semantics of modifying the exported field
-	// while drawing.
+	// It is copied during StartPath, to avoid having to specify the semantics of
+	// modifying the exported field while drawing.
 	highResolutionCoordinates bool
 
 	buf      buffer
@@ -82,7 +69,6 @@ type Encoder struct {
 	scratch [12]byte
 }
 
-// Bytes returns the encoded form.
 func (e *Encoder) Bytes() ([]byte, error) {
 	if e.err != nil {
 		return nil, e.err
@@ -93,9 +79,7 @@ func (e *Encoder) Bytes() ([]byte, error) {
 	return []byte(e.buf), nil
 }
 
-// Reset resets the Encoder for the given Metadata.
-//
-// This includes setting e.HighResolutionCoordinates to false.
+// It also sets e.HighResolutionCoordinates to false.
 func (e *Encoder) Reset(viewbox ivg.ViewBox, palette [64]color.RGBA) {
 	m := ivg.Metadata{ViewBox: viewbox, Palette: palette}
 	*e = Encoder{
@@ -133,8 +117,6 @@ func (e *Encoder) Reset(viewbox ivg.ViewBox, palette [64]color.RGBA) {
 		for ; n >= 0 && m.Palette[n] == (color.RGBA{0x00, 0x00, 0x00, 0xff}); n-- {
 		}
 
-		// Find the shortest encoding that can represent all of m.Palette's n+1
-		// explicit colors.
 		enc1, enc2, enc3 := true, true, true
 		for _, c := range m.Palette[:n+1] {
 			if enc1 && !ivg.Is1(c) {
@@ -290,7 +272,6 @@ func (e *Encoder) SetNReg(adj uint8, incr bool, f float32) {
 		adj = 7
 	}
 
-	// Try three different encodings and pick the shortest.
 	b := buffer(e.scratch[0:0])
 	opcode, iBest, nBest := uint8(0xa8), 0, b.encodeReal(f)
 
@@ -387,7 +368,6 @@ func (e *Encoder) draw(drawOp byte, arg0, arg1, arg2, arg3, arg4, arg5 float32) 
 	e.drawOp = drawOp
 	switch drawOps[drawOp].nArgs {
 	case 0:
-		// No-op.
 	case 1:
 		e.drawArgs = append(e.drawArgs, arg0)
 	case 2:

@@ -10,9 +10,6 @@ import (
 	"github.com/vibrantgio/ivg"
 )
 
-// buffer holds an encoded IconVG graphic.
-//
-// The encodeXxx methods append to the buffer, modifying the slice in place.
 type buffer []byte
 
 func (b *buffer) encodeNatural(u uint32) {

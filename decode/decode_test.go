@@ -17,8 +17,7 @@ import (
 	"github.com/vibrantgio/ivg/encode"
 )
 
-// overwriteTestdataFiles is temporarily set to true when adding new
-// testdataTestCases.
+// It is set to true only temporarily, when adding new testdataTestCases.
 const overwriteTestdataFiles = false
 
 func diffLines(t *testing.T, got, want string) {
@@ -90,8 +89,7 @@ func TestDisassembly(t *testing.T) {
 	}
 }
 
-// The IconVG decoder and encoder are expected to be completely deterministic,
-// so check that we get the original bytes after a decode + encode round-trip.
+// The IconVG decoder and encoder are expected to be completely deterministic.
 func TestDecodeEncodeRoundTrip(t *testing.T) {
 	for _, tc := range testdataTestCases {
 		ivgData, err := os.ReadFile(filepath.FromSlash(tc.filename) + ".ivg")
@@ -122,14 +120,10 @@ func TestDecodeEncodeRoundTrip(t *testing.T) {
 	}
 }
 
-// resolutionPreservingEncoder is an Encoder
-// whose Reset method keeps prior resolution.
 type resolutionPreservingEncoder struct {
 	encode.Encoder
 }
 
-// Reset resets the Encoder for the given Metadata.
-//
 // Unlike Encoder.Reset, it leaves the value
 // of e.HighResolutionCoordinates unmodified.
 func (e *resolutionPreservingEncoder) Reset(viewbox ivg.ViewBox, palette [64]color.RGBA) {

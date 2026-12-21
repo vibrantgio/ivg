@@ -5,12 +5,10 @@ type SVG struct {
 	Height  float32 `xml:"height,attr"`
 	ViewBox string  `xml:"viewBox,attr"`
 	Paths   []Path  `xml:"path"`
-	// Some of the SVG files contain <circle> elements, not just <path>
-	// elements. IconVG doesn't have circles per se. Instead, we convert such
-	// circles to be paired arcTo commands, tacked on to the first path.
-	//
-	// In general, this isn't correct if the circles and the path overlap, but
-	// that doesn't happen in the specific case of the Material Design icons.
+	// IconVG doesn't have circles per se. Instead, we convert <circle> elements to
+	// paired arcTo commands, tacked on to the first path. In general, this isn't
+	// correct if the circles and the path overlap, but that doesn't happen in the
+	// specific case of the Material Design icons.
 	Circles []Circle `xml:"circle"`
 }
 

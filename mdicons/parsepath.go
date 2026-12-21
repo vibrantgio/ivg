@@ -33,7 +33,6 @@ func ParsePath(enc ivg.Destination, p *Path, adjs map[float32]uint8, size float3
 	}
 
 	for _, c := range circles {
-		// Normalize.
 		cx := c.Cx * outSize / size
 		cx -= outSize/2 + offset[0]
 		cy := c.Cy * outSize / size
@@ -47,9 +46,8 @@ func ParsePath(enc ivg.Destination, p *Path, adjs map[float32]uint8, size float3
 			enc.ClosePathAbsMoveTo(cx-r, cy)
 		}
 
-		// Convert a circle to two relative arcTo ops, each of 180 degrees.
-		// We can't use one 360 degree arcTo as the start and end point
-		// would be coincident and the computation is degenerate.
+		// We can't use one 360 degree arcTo as the start and end point would be
+		// coincident and the computation is degenerate.
 		enc.RelArcTo(r, r, 0, false, true, +2*r, 0)
 		enc.RelArcTo(r, r, 0, false, true, -2*r, 0)
 	}

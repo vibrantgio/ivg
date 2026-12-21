@@ -11,13 +11,11 @@ import (
 	"github.com/vibrantgio/ivg/encode"
 )
 
-// overwriteTestdataFiles is temporarily set to true when adding new
-// testdataTestCases.
 const overwriteTestdataFiles = false
 
-// TestOverwriteTestdataFilesIsFalse tests that any change to
-// overwriteTestdataFiles is only temporary. Programmers are assumed to run "go
-// test" before sending out for code review or committing code.
+// Programmers are assumed to run "go test" before sending out for code review
+// or committing code, so this test keeps a change to overwriteTestdataFiles
+// temporary.
 func TestOverwriteTestdataFilesIsFalse(t *testing.T) {
 	if overwriteTestdataFiles {
 		t.Errorf("overwriteTestdataFiles is true; do not commit code changes")
@@ -47,12 +45,10 @@ func testEncode(t *testing.T, e *encode.Encoder, wantFilename string) {
 var cowbellGradients = []struct {
 	radial bool
 
-	// Linear gradient coefficients.
 	x1, y1 float32
 	x2, y2 float32
 	tx, ty float32
 
-	// Radial gradient coefficients.
 	cx, cy, r float32
 	transform Aff3
 
@@ -325,7 +321,7 @@ func TestEncodeFavicon(t *testing.T) {
 
 	// Set up a base color for theming the favicon, gopher blue by default.
 	pal := ivg.DefaultPalette
-	pal[0] = faviconColors[0] // color.RGBA{0x76, 0xe1, 0xfe, 0xff}
+	pal[0] = faviconColors[0]
 
 	gen.Reset(ivg.DefaultViewBox, pal)
 
@@ -339,8 +335,8 @@ func TestEncodeFavicon(t *testing.T) {
 	gen.SetCReg(1, false, ivg.RGBAColor(dark))
 	gen.SetCReg(1, false, blend)
 
-	// Check that, for the suggested palette, blend resolves to the
-	// (non-themable) SVG file's faviconColors[1].
+	// For the suggested palette, blend resolves to the (non-themable) SVG file's
+	// faviconColors[1].
 	got := blend.Resolve(&pal, &[64]color.RGBA{
 		63: dark,
 	})

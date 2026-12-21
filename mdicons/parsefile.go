@@ -33,14 +33,7 @@ var skippedPaths = map[string]string{
 	"M20.36 18": "",
 }
 
-// ErrSkip is returned to deliberately skip generating an icon.
-//
-// When manually debugging one particular icon, it can be useful to add
-// something like:
-//
-//	if baseName != "check_box" { return errSkip }
-//
-// at the top of func ParseFile.
+// Returning it from ParseFile deliberately skips generating an icon.
 var ErrSkip = errors.New("skipping SVG to IconVG conversion")
 
 func ParseFile(fqSVGName, dirName, baseName string, size float32, outSize float32, out *bytes.Buffer) (Statistics, error) {
@@ -90,7 +83,7 @@ func ParseFile(fqSVGName, dirName, baseName string, size float32, outSize float3
 		vby * outSize / size,
 	}
 
-	// adjs maps from opacity to a cReg adj value.
+	// The keys are opacities and the values are cReg adj values.
 	adjs := map[float32]uint8{}
 
 	for _, p := range g.Paths {

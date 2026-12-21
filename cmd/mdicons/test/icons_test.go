@@ -9,13 +9,11 @@ import (
 	"testing"
 )
 
-// overwriteTestdataFiles is temporarily set to true when adding new
-// testdataTestCases.
 const overwriteTestdataFiles = false
 
-// TestOverwriteTestdataFilesIsFalse tests that any change to
-// overwriteTestdataFiles is only temporary. Programmers are assumed to run "go
-// test" before sending out for code review or committing code.
+// Programmers are assumed to run "go test" before sending out for code review
+// or committing code, so this test keeps a change to overwriteTestdataFiles
+// temporary.
 func TestOverwriteTestdataFilesIsFalse(t *testing.T) {
 	if overwriteTestdataFiles {
 		t.Errorf("overwriteTestdataFiles is true; do not commit code changes")

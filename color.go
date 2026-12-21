@@ -9,54 +9,34 @@ import (
 	"image/color"
 )
 
-// ColorType distinguishes types of Colors.
 type ColorType uint8
 
 const (
-	// ColorTypeRGBA is a direct RGBA color.
 	ColorTypeRGBA ColorType = iota
 
-	// ColorTypePaletteIndex is an indirect color, indexing the custom palette.
 	ColorTypePaletteIndex
 
-	// ColorTypeCReg is an indirect color, indexing the CREG color registers.
 	ColorTypeCReg
 
-	// ColorTypeBlend is an indirect color, blending two other colors.
 	ColorTypeBlend
 )
 
-// Color is an IconVG color, whose RGBA values can depend on context. Some
-// Colors are direct RGBA values. Other Colors are indirect, referring to an
-// index of the custom palette, a color register of the decoder virtual
-// machine, or a blend of two other Colors.
-//
-// See the "Colors" section in the package documentation for details.
 type Color struct {
 	typ  ColorType
 	data color.RGBA
 }
 
-// RGBAColor returns a direct Color.
 func RGBAColor(c color.RGBA) Color { return Color{ColorTypeRGBA, c} }
 
-// PaletteIndexColor returns an indirect Color referring to an index of the
-// custom palette.
 func PaletteIndexColor(i uint8) Color { return Color{ColorTypePaletteIndex, color.RGBA{R: i & 0x3f}} }
 
-// CRegColor returns an indirect Color referring to a color register of the
-// decoder virtual machine.
 func CRegColor(i uint8) Color { return Color{ColorTypeCReg, color.RGBA{R: i & 0x3f}} }
 
-// BlendColor returns an indirect Color that blends two other Colors. Those two
-// other Colors must both be encodable as a 1 byte color.
-//
+// The two blended Colors, c0 and c1, must both be encodable as a 1 byte color.
 // To blend a Color that is not encodable as a 1 byte color, first load that
 // Color into a CREG color register, then call CRegColor to produce a Color
 // that is encodable as a 1 byte color. See testdata/favicon.ivg for an
 // example.
-//
-// See the "Colors" section in the package documentation for details.
 func BlendColor(t, c0, c1 uint8) Color { return Color{ColorTypeBlend, color.RGBA{R: t, G: c0, B: c1}} }
 
 func (c Color) rgba() color.RGBA         { return c.data }
@@ -64,9 +44,8 @@ func (c Color) paletteIndex() uint8      { return c.data.R }
 func (c Color) cReg() uint8              { return c.data.R }
 func (c Color) blend() (t, c0, c1 uint8) { return c.data.R, c.data.G, c.data.B }
 
-// RGBA returns the color as a color.RGBA when that is its color type and the
-// color is a valid premultiplied color. If the color is of a different color
-// type or invalid, it will return  a opaque black and false.
+// A color of a different color type, or an invalid premultiplied color,
+// returns opaque black and false.
 func (c Color) RGBA() (color.RGBA, bool) {
 	if c.typ != ColorTypeRGBA || !ValidAlphaPremulColor(c.data) {
 		return color.RGBA{0x00, 0x00, 0x00, 0xff}, false
@@ -74,8 +53,6 @@ func (c Color) RGBA() (color.RGBA, bool) {
 	return c.data, true
 }
 
-// Resolve resolves the Color's RGBA value, given its context: the custom
-// palette and the color registers of the decoder virtual machine.
 func (c Color) Resolve(palette *[64]color.RGBA, cReg *[64]color.RGBA) color.RGBA {
 	switch c.typ {
 	case ColorTypeRGBA:
@@ -145,13 +122,11 @@ func ValidAlphaPremulColor(c color.RGBA) bool {
 	return c.R <= c.A && c.G <= c.A && c.B <= c.A
 }
 
-// ValidGradient returns true if the RGBA color is non-sensical
 func ValidGradient(c color.RGBA) bool {
 	return c.A == 0 && c.B&0x80 != 0
 }
 
-// EncodeGradient returns a non-sensical RGBA color encoding gradient
-// parameters.
+// The gradient parameters are encoded as a non-sensical RGBA color.
 func EncodeGradient(cBase, nBase, shape, spread, nStops uint8) color.RGBA {
 	cBase &= 0x3f
 	nBase &= 0x3f
@@ -166,8 +141,6 @@ func EncodeGradient(cBase, nBase, shape, spread, nStops uint8) color.RGBA {
 	}
 }
 
-// DecodeGradient returns the gradient parameters from a non-sensical RGBA
-// color encoding a gradient.
 func DecodeGradient(c color.RGBA) (cBase, nBase, shape, spread, nStops uint8) {
 	cBase = c.G & 0x3f
 	nBase = c.B & 0x3f

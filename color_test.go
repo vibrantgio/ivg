@@ -12,8 +12,6 @@ import (
 )
 
 func TestBlendColor(t *testing.T) {
-	// This example comes from doc.go. Look for "orange" in the "Colors"
-	// section.
 	pal := [64]color.RGBA{
 		2: {0xff, 0xcc, 0x80, 0xff}, // "Material Design Orange 200".
 	}

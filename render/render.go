@@ -24,16 +24,13 @@ const (
 	smoothTypeCube
 )
 
-// Renderer implements the ivg.Destination interface to render an IconVG graphic
-// onto a ivg/raster.Rasterizer.
-//
 // Call SetRasterizer to change the rasterizer, before calling Decode or
 // between calls to Decode.
 type Renderer struct {
 	z raster.Rasterizer
 	r image.Rectangle
 
-	// scale and bias transforms the viewBox rectangle to the (0, 0) - (r.Dx(),
+	// scale and bias transform the viewBox rectangle to the (0, 0) - (r.Dx(),
 	// r.Dy()) rectangle.
 	scaleX float32
 	biasX  float32
@@ -41,10 +38,6 @@ type Renderer struct {
 	biasY  float32
 
 	viewBox ivg.ViewBox
-	// Palette is a 64 color palette. When encoding, it is the suggested
-	// palette to place within the IconVG graphic. When decoding, it is either
-	// the optional palette passed to Decode, or if no optional palette was
-	// given, the suggested palette within the IconVG graphic.
 	palette [64]color.RGBA
 
 	lod0 float32
@@ -68,7 +61,6 @@ type Renderer struct {
 	stops [64]Stop
 }
 
-// SetRasterizer sets the rasterizer to draw into.
 // The IconVG graphic (which does not have a fixed size in pixels) will be
 // scaled in the X and Y dimensions to fit the rectangle r. The scaling factors
 // may differ in the two dimensions.
@@ -81,7 +73,6 @@ func (z *Renderer) SetRasterizer(dst raster.Rasterizer, r image.Rectangle) {
 	z.recalcTransform()
 }
 
-// Reset resets the Destination for the given Metadata.
 func (z *Renderer) Reset(viewbox ivg.ViewBox, palette [64]color.RGBA) {
 	z.viewBox = viewbox
 	z.palette = palette
@@ -154,9 +145,6 @@ func (z *Renderer) relVec2(x, y float32) (zx, zy float32) {
 	return px + z.relX(x), py + z.relY(y)
 }
 
-// implicitSmoothPoint returns the implicit control point for smooth-quadratic
-// and smooth-cubic Bézier curves.
-//
 // https://www.w3.org/TR/SVG/paths.html#PathDataCurveCommands says, "The first
 // control point is assumed to be the reflection of the second control point on
 // the previous command relative to the current point. (If there is no previous
@@ -508,7 +496,6 @@ func (z *Renderer) AbsArcTo(rx, ry, xAxisRotation float32, largeArc, sweep bool,
 	ay := (+y1Prime - cyPrime) / Ry
 	bx := (-x1Prime - cxPrime) / Rx
 	by := (-y1Prime - cyPrime) / Ry
-	// angle returns the angle between the u and v vectors.
 	angle := func(ux, uy, vx, vy float64) float64 {
 		uNorm := math.Sqrt(ux*ux + uy*uy)
 		vNorm := math.Sqrt(vx*vx + vy*vy)
@@ -543,10 +530,9 @@ func (z *Renderer) AbsArcTo(rx, ry, xAxisRotation float32, largeArc, sweep bool,
 	// https://www.w3.org/TR/SVG/implnote.html#ArcConversionEndpointToCenter
 	// algorithm. What follows below is specific to this implementation.
 
-	// We approximate an arc by one or more cubic Bézier curves.
 	n := int(math.Ceil(math.Abs(deltaTheta) / (math.Pi/2 + 0.001)))
-	// arcSegmentTo approximates an arc by a cubic Bézier curve. The mathematical
-	// formulae for the control points are the same as that used by librsvg.
+	// The mathematical formulae for the control points are the same as that used
+	// by librsvg.
 	arcSegmentTo := func(cx, cy, theta1, theta2, rx, ry, cosPhi, sinPhi float64) {
 		halfDeltaTheta := (theta2 - theta1) * 0.5
 		q := math.Sin(halfDeltaTheta * 0.5)

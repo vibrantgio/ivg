@@ -43,39 +43,34 @@ var midDescriptions = [...]string{
 
 type printer func(b []byte, format string, args ...interface{})
 
-// DecodeOption is an optional parameter to the Decode function.
 type DecodeOption func(*ivg.Metadata)
 
-// WithPalette replaces the complete palette with the given one.
 func WithPalette(p [64]color.RGBA) DecodeOption {
 	return func(m *ivg.Metadata) {
 		m.Palette = p
 	}
 }
 
-// WithColorAt replaces the color at the given index in the palette
-// that was decoded.
+// It replaces the color at index in the palette that was decoded.
 func WithColorAt(index int, c color.Color) DecodeOption {
 	return func(m *ivg.Metadata) {
 		m.Palette[index] = color.RGBAModel.Convert(c).(color.RGBA)
 	}
 }
 
-// DecodeViewbox decodes only the metadata in an IconVG graphic.
 func DecodeViewBox(src []byte) (vb ivg.ViewBox, err error) {
 	m := ivg.DefaultMetadata
 	err = decode(nil, nil, &m, true, src)
 	return m.ViewBox, err
 }
 
-// Decode decodes an IconVG graphic. If no option to change the color palette is
-// provided, the palette suggested in the IconVG graphic's data will be used.
+// If no option to change the color palette is provided, the palette suggested
+// in the IconVG graphic's data is used.
 func Decode(dst ivg.Destination, src []byte, opts ...DecodeOption) error {
 	m := ivg.DefaultMetadata
 	return decode(dst, nil, &m, false, src, opts...)
 }
 
-// Disassemble returns a disassembly of an encoded IconVG graphic.
 func Disassemble(src []byte) ([]byte, error) {
 	w := new(bytes.Buffer)
 	p := func(b []byte, format string, args ...interface{}) {
@@ -227,12 +222,6 @@ func decodeMetadataChunk(p printer, m *ivg.Metadata, src buffer) (src1 buffer, e
 	return src, nil
 }
 
-// modeFunc is the decoding mode: whether we are decoding styling or drawing
-// opcodes.
-//
-// It is a function type. The decoding loop calls this function to decode and
-// execute the next opcode from the src buffer, returning the subsequent mode
-// and the remaining source bytes.
 type modeFunc func(dst ivg.Destination, p printer, src buffer) (modeFunc, buffer, error)
 
 func decodeStyling(dst ivg.Destination, p printer, src buffer) (modeFunc, buffer, error) {
@@ -461,7 +450,6 @@ func decodeDrawing(dst ivg.Destination, p printer, src buffer) (mf modeFunc, src
 					return nil, nil, err
 				}
 			} else {
-				// We have an absolute or relative arcTo.
 				src, err = decodeCoordinates(coords[:2], p, src)
 				if err != nil {
 					return nil, nil, err

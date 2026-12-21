@@ -22,7 +22,6 @@ import (
 // linear, circular and elliptical gradients, without having to explicitly
 // calculate the Aff3 matrix.
 
-// Shape is the gradient shape.
 type Shape uint8
 
 const (
@@ -30,28 +29,22 @@ const (
 	ShapeRadial
 )
 
-// Spread is the gradient spread, or how to spread a gradient past its nominal
-// bounds (from offset being 0.0 to offset being 1.0).
 type Spread uint8
 
 const (
-	// SpreadNone means that offsets outside of the [0, 1] range map to
-	// transparent black.
+	// Offsets outside of the [0, 1] range map to transparent black.
 	SpreadNone Spread = iota
-	// SpreadPad means that offsets below 0 and above 1 map to the colors that
-	// 0 and 1 would map to.
+	// Offsets below 0 and above 1 map to the colors that 0 and 1 would map to.
 	SpreadPad
-	// SpreadReflect means that the offset mapping is reflected start-to-end,
-	// end-to-start, start-to-end, etc.
+	// The offset mapping is reflected start-to-end, end-to-start, start-to-end,
+	// etc.
 	SpreadReflect
-	// SpreadRepeat means that the offset mapping is repeated start-to-end,
-	// start-to-end, start-to-end, etc.
+	// The offset mapping is repeated start-to-end, start-to-end, start-to-end,
+	// etc.
 	SpreadRepeat
 )
 
-// Clamp clamps x to the range [0, 1]. If x is outside that range, it is
-// converted to a value in that range according to s's semantics. It returns -1
-// if s is SpreadNone and x is outside the range [0, 1].
+// It returns -1 if s is SpreadNone and x is outside the range [0, 1].
 func (s Spread) Clamp(x float64) float64 {
 	if x >= 0 {
 		if x <= 1 {
@@ -85,13 +78,11 @@ func (s Spread) Clamp(x float64) float64 {
 	return -1
 }
 
-// Stop is an offset and color.
 type Stop struct {
 	Offset float64
 	RGBA64 color.RGBA64
 }
 
-// Range is the range between two stops.
 type Range struct {
 	Offset0 float64
 	Offset1 float64
@@ -106,7 +97,6 @@ type Range struct {
 	A1      float64
 }
 
-// MakeRange returns the range between two stops.
 func MakeRange(s0, s1 Stop) Range {
 	return Range{
 		Offset0: s0.Offset,
@@ -123,8 +113,8 @@ func MakeRange(s0, s1 Stop) Range {
 	}
 }
 
-// AppendRanges appends to a the ranges defined by a's implicit final stop (if
-// any exist) and stops.
+// The appended ranges are defined by a's implicit final stop (if any exist)
+// and stops.
 func AppendRanges(a []Range, stops []Stop) []Range {
 	if len(stops) == 0 {
 		return nil
@@ -147,37 +137,25 @@ func AppendRanges(a []Range, stops []Stop) []Range {
 	return a
 }
 
-// Aff3 is a 3x3 affine transformation matrix in row major order, where the
-// bottom row is implicitly [0 0 1].
-//
-// m[3*r + c] is the element in the r'th row and c'th column.
+// The bottom row is implicitly [0 0 1]. m[3*r + c] is the element in the r'th
+// row and c'th column.
 type Aff3 [6]float64
 
-// Gradient is a very large image.Image (the same size as an image.Uniform)
-// whose colors form a gradient.
 type Gradient struct {
 	Shape  Shape
 	Spread Spread
 
-	// Pix2Grad transforms coordinates from pixel space (the arguments to the
-	// Image.At method) to gradient space. Gradient space is where a linear
-	// gradient ranges from x == 0 to x == 1, and a radial gradient has center
-	// (0, 0) and radius 1.
-	//
-	// This is an affine transform, so it can represent elliptical gradients in
-	// pixel space, including non-axis-aligned ellipses.
-	//
-	// For a linear gradient, the bottom row is ignored.
+	// Pixel space holds the arguments to the Image.At method. Gradient space is
+	// where a linear gradient ranges from x == 0 to x == 1, and a radial gradient
+	// has center (0, 0) and radius 1. For a linear gradient, the bottom row is
+	// ignored.
 	Pix2Grad Aff3
 
 	Ranges []Range
 
-	// First and Last are the first and last stop's colors.
 	First, Last color.RGBA64
 }
 
-// Init initializes g to a gradient whose geometry is defined by shape and
-// pix2Grad and whose colors are defined by spread and stops.
 func (g *Gradient) Init(shape Shape, spread Spread, pix2Grad Aff3, stops []Stop) bool {
 	g.Shape = shape
 	g.Spread = spread
@@ -193,12 +171,10 @@ func (g *Gradient) Init(shape Shape, spread Spread, pix2Grad Aff3, stops []Stop)
 	return len(g.Ranges) > 0
 }
 
-// ColorModel satisfies the image.Image interface.
 func (g *Gradient) ColorModel() color.Model {
 	return color.RGBA64Model
 }
 
-// Bounds satisfies the image.Image interface.
 func (g *Gradient) Bounds() image.Rectangle {
 	return image.Rectangle{
 		Min: image.Point{-1e9, -1e9},
@@ -206,7 +182,6 @@ func (g *Gradient) Bounds() image.Rectangle {
 	}
 }
 
-// At satisfies the image.Image interface.
 func (g *Gradient) At(x, y int) color.Color {
 	if len(g.Ranges) == 0 {
 		return color.RGBA64{}
@@ -245,18 +220,14 @@ func (g *Gradient) At(x, y int) color.Color {
 	return g.Last
 }
 
-// GradientShape returns 0 for a linear gradient and 1 for a radial gradient.
 func (g *Gradient) GradientShape() int {
 	return int(g.Shape)
 }
 
-// SpreadMethod returns 0 for 'none', 1 for 'pad', 2 for 'reflect', 3 for
-// 'repeat'.
 func (g *Gradient) SpreadMethod() int {
 	return int(g.Spread)
 }
 
-// StopOffsets returns as a slice the offsets of the gradient stops.
 func (g *Gradient) StopOffsets() []float64 {
 	if len(g.Ranges) == 0 {
 		return nil
@@ -269,7 +240,6 @@ func (g *Gradient) StopOffsets() []float64 {
 	return offsets
 }
 
-// StopColors returns as a slice the colors of the gradient stops.
 func (g *Gradient) StopColors() []color.RGBA {
 	if len(g.Ranges) == 0 {
 		return nil
@@ -292,10 +262,6 @@ func (g *Gradient) StopColors() []color.RGBA {
 	return colors
 }
 
-// Transform is the pixel space to gradient space affine transformation
-// matrix.
-// | a b c |
-// | d e f |
 func (g *Gradient) Transform() (a, b, c, d, e, f float64) {
 	a = g.Pix2Grad[0]
 	b = g.Pix2Grad[1]

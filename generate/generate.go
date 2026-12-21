@@ -22,10 +22,8 @@ func UnrecognizedPathDataVerb(verb byte) Error {
 	return Error(fmt.Sprintf("ivg: unrecognized path data verb (%c)", verb))
 }
 
-// Aff3 is a 3x3 affine transformation matrix in row major order, where the
-// bottom row is implicitly [0 0 1].
-//
-// m[3*r + c] is the element in the r'th row and c'th column.
+// The bottom row is implicitly [0 0 1]. m[3*r + c] is the element in the r'th
+// row and c'th column.
 type Aff3 [6]float32
 
 func Translate(x, y float32) Aff3 {
@@ -68,7 +66,6 @@ func MulAff3(x, y float32, a Aff3) (X, Y float32) {
 	return x*a[0] + y*a[1] + a[2], x*a[3] + y*a[4] + a[5]
 }
 
-// GradientShape is the gradient shape.
 type GradientShape uint8
 
 const (
@@ -76,8 +73,6 @@ const (
 	GradientShapeRadial
 )
 
-// GradientSpread is how to spread a gradient past its nominal bounds (from
-// offset being 0.0 to offset being 1.0).
 type GradientSpread uint8
 
 const (
@@ -87,7 +82,6 @@ const (
 	GradientSpreadRepeat
 )
 
-// GradientStop is a color/offset gradient stop.
 type GradientStop struct {
 	Offset float32
 	Color  color.Color
@@ -102,12 +96,9 @@ func (g *Generator) SetDestination(d ivg.Destination) {
 	g.Destination = d
 }
 
-// SetLinearGradient is like SetGradient with shape=ShapeLinear except that the
-// transformation matrix is implicitly defined by two boundary points (x1, y1)
-// and (x2, y2).
+// The transformation matrix is implicitly defined by two boundary points
+// (x1, y1) and (x2, y2).
 func (g *Generator) SetLinearGradient(x1, y1, x2, y2 float32, spread GradientSpread, stops []GradientStop) error {
-	// See the package documentation's appendix for a derivation of the
-	// transformation matrix.
 	dx, dy := x2-x1, y2-y1
 	d := dx*dx + dy*dy
 	ma := dx / d
@@ -119,12 +110,9 @@ func (g *Generator) SetLinearGradient(x1, y1, x2, y2 float32, spread GradientSpr
 	return g.SetGradient(GradientShapeLinear, spread, stops, vbx2grad)
 }
 
-// SetCircularGradient is like SetGradient with radial=true except that the
-// transformation matrix is implicitly defined by a center (cx, cy) and a
+// The transformation matrix is implicitly defined by a center (cx, cy) and a
 // radius vector (rx, ry) such that (cx+rx, cy+ry) is on the circle.
 func (g *Generator) SetCircularGradient(cx, cy, rx, ry float32, spread GradientSpread, stops []GradientStop) error {
-	// See the package documentation's appendix for a derivation of the
-	// transformation matrix.
 	invR := float32(1 / math.Sqrt(float64(rx*rx+ry*ry)))
 	vbx2grad := Aff3{
 		invR, 0, -cx * invR,
@@ -133,18 +121,15 @@ func (g *Generator) SetCircularGradient(cx, cy, rx, ry float32, spread GradientS
 	return g.SetGradient(GradientShapeRadial, spread, stops, vbx2grad)
 }
 
-// SetEllipticalGradient is like SetGradient with radial=true except that the
-// transformation matrix is implicitly defined by a center (cx, cy) and two
+// The transformation matrix is implicitly defined by a center (cx, cy) and two
 // axis vectors (rx, ry) and (sx, sy) such that (cx+rx, cy+ry) and (cx+sx,
 // cy+sy) are on the ellipse.
 func (d *Generator) SetEllipticalGradient(cx, cy, rx, ry, sx, sy float32, spread GradientSpread, stops []GradientStop) error {
-	// Explicitly disable FMA in the floating-point calculations below
-	// to get consistent results on all platforms, and in turn produce
-	// a byte-identical encoding.
-	// See https://golang.org/ref/spec#Floating_point_operators and issue 43219.
+	// Explicitly disable FMA in the floating-point calculations below to get
+	// consistent results on all platforms, and in turn produce a byte-identical
+	// encoding. See https://golang.org/ref/spec#Floating_point_operators and
+	// issue 43219.
 
-	// See the package documentation's appendix for a derivation of the
-	// transformation matrix.
 	invRSSR := 1 / (float32(rx*sy) - float32(sx*ry))
 
 	ma := +sy * invRSSR
@@ -161,24 +146,19 @@ func (d *Generator) SetEllipticalGradient(cx, cy, rx, ry, sx, sy float32, spread
 	return d.SetGradient(GradientShapeRadial, spread, stops, vbx2grad)
 }
 
-// SetGradient sets CREG[CSEL] to encode the gradient whose colors defined by
-// spread and stops. Its geometry is either linear or radial, depending on the
-// radial argument, and the given affine transformation matrix maps from
-// graphic coordinate space defined by the metadata's viewBox (e.g. from (-32,
-// -32) to (+32, +32)) to gradient coordinate space. Gradient coordinate space
-// is where a linear gradient ranges from x=0 to x=1, and a radial gradient has
-// center (0, 0) and radius 1.
+// The gradient is encoded in CREG[CSEL]. The transform maps from graphic
+// coordinate space defined by the metadata's viewBox (e.g. from (-32, -32) to
+// (+32, +32)) to gradient coordinate space. Gradient coordinate space is where
+// a linear gradient ranges from x=0 to x=1, and a radial gradient has center
+// (0, 0) and radius 1.
 //
 // The colors of the n stops are encoded at CREG[cBase+0], CREG[cBase+1], ...,
 // CREG[cBase+n-1]. Similarly, the offsets of the n stops are encoded at
-// NREG[nBase+0], NREG[nBase+1], ..., NREG[nBase+n-1]. Additional parameters
-// are stored at NREG[nBase-4], NREG[nBase-3], NREG[nBase-2] and NREG[nBase-1].
+// NREG[nBase+0], NREG[nBase+1], ..., NREG[nBase+n-1]. The six values of the
+// transform are stored at NREG[nBase-6] to NREG[nBase-1].
 //
 // The CSEL and NSEL selector registers maintain the same values after the
 // method returns as they had when the method was called.
-//
-// See the package documentation for more details on the gradient encoding
-// format and the derivation of common transformation matrices.
 func (d *Generator) SetGradient(shape GradientShape, spread GradientSpread, stops []GradientStop, transform Aff3) error {
 	cBase, nBase := uint8(10), uint8(10)
 
@@ -303,7 +283,6 @@ func (e *Generator) SetPathData(d string, adj uint8) error {
 		case 'a':
 			e.RelArcTo(args[0], args[1], args[2]/360, args[3] != 0, args[4] != 0, args[5], args[6])
 		case 'Z', 'z':
-			// No-op.
 		default:
 			return UnrecognizedPathDataVerb(verb)
 		}
@@ -345,8 +324,6 @@ func scan(args *[7]float32, d string, n int) (string, error) {
 
 func normalize(args *[7]float32, n int, verb byte, transforms ...Aff3) {
 	if len(transforms) > 0 {
-		// The original SVG is 32x32 units, with the top left being (0, 0).
-		// Normalize to 64x64 units, with the center being (0, 0).
 		if true {
 			transform := Concat(transforms...)
 			scale := Aff3{transform[0], 0, 0, 0, transform[4], 0}
@@ -373,6 +350,8 @@ func normalize(args *[7]float32, n int, verb byte, transforms ...Aff3) {
 				}
 			}
 		} else {
+			// The original SVG is 32x32 units, with the top left being (0, 0).
+			// Normalize to 64x64 units, with the center being (0, 0).
 			if verb == 'A' {
 				args[0] = 2 * args[0]
 				args[1] = 2 * args[1]
@@ -393,6 +372,5 @@ func normalize(args *[7]float32, n int, verb byte, transforms ...Aff3) {
 				}
 			}
 		}
-		// fmt.Println(args[:n])
 	}
 }

@@ -16,13 +16,11 @@ import (
 	"github.com/vibrantgio/ivg"
 )
 
-// overwriteTestdataFiles is temporarily set to true when adding new
-// testdataTestCases.
 const overwriteTestdataFiles = false
 
-// TestOverwriteTestdataFilesIsFalse tests that any change to
-// overwriteTestdataFiles is only temporary. Programmers are assumed to run "go
-// test" before sending out for code review or committing code.
+// Programmers are assumed to run "go test" before sending out for code review
+// or committing code, so this test keeps a change to overwriteTestdataFiles
+// temporary.
 func TestOverwriteTestdataFilesIsFalse(t *testing.T) {
 	if overwriteTestdataFiles {
 		t.Errorf("overwriteTestdataFiles is true; do not commit code changes")
@@ -46,13 +44,9 @@ func testEncode(t *testing.T, e *Encoder, wantFilename string) {
 	}
 	if !bytes.Equal(got, want) {
 		// The IconVG encoder is expected to be completely deterministic across all
-		// platforms and Go compilers, so check that we get exactly the right bytes.
-		//
-		// If we get slightly different bytes on some supported platform (for example,
-		// a new GOOS/GOARCH port, or a different but spec-compliant Go compiler) due
-		// to non-determinism in floating-point math, the encoder needs to be fixed.
-		//
-		// See golang.org/issue/43219#issuecomment-748531069.
+		// platforms and Go compilers. If we get slightly different bytes on some
+		// supported platform due to non-determinism in floating-point math, the encoder
+		// needs to be fixed. See golang.org/issue/43219#issuecomment-748531069.
 		t.Fatalf("\ngot  %d bytes (on GOOS=%s GOARCH=%s, using compiler %q):\n% x\nwant %d bytes:\n% x",
 			len(got), runtime.GOOS, runtime.GOARCH, runtime.Compiler, got, len(want), want)
 	}

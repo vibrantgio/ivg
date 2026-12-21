@@ -26,19 +26,17 @@ const (
 	Max = 1.0
 )
 
-// ViewBox is a Rectangle
 type ViewBox struct {
 	MinX, MinY, MaxX, MaxY float32
 }
 
-// Size returns the ViewBox's size in both dimensions. An IconVG graphic is
-// scalable; these dimensions do not necessarily map 1:1 to pixels.
+// An IconVG graphic is scalable; these dimensions do not necessarily map 1:1
+// to pixels.
 func (v ViewBox) Size() (dx, dy float32) {
 	return v.MaxX - v.MinX, v.MaxY - v.MinY
 }
 
-// AspectMeet fits the ViewBox inside a rectangle of size dx,dy maintaining its aspect ratio.
-// The ax, ay argument determine the position of the resized viewbox in the
+// The ax, ay arguments determine the position of the resized viewbox in the
 // given rectangle. For example ax = Mid, ay = Mid will position the resized
 // viewbox always in the middle of the rectangle.
 func (v ViewBox) AspectMeet(dx, dy float32, ax, ay float32) (MinX, MinY, MaxX, MaxY float32) {
@@ -57,10 +55,9 @@ func (v ViewBox) AspectMeet(dx, dy float32, ax, ay float32) (MinX, MinY, MaxX, M
 	return minX, minY, maxX, maxY
 }
 
-// AspectSlice fills the rectangle of size dx,dy maintaining the ViewBox's aspect ratio.
-// The ax,ay arguments determine the position of the resized viewbox in the given
-// rectangle. For example ax = Mid, ay = Mid will position the resized viewbox
-// always in the middle of the rectangle
+// The ax, ay arguments determine the position of the resized viewbox in the
+// given rectangle. For example ax = Mid, ay = Mid will position the resized
+// viewbox always in the middle of the rectangle.
 func (v ViewBox) AspectSlice(dx, dy float32, ax, ay float32) (MinX, MinY, MaxX, MaxY float32) {
 	vdx, vdy := v.Size()
 	vbAR := vdx / vdy
@@ -77,24 +74,23 @@ func (v ViewBox) AspectSlice(dx, dy float32, ax, ay float32) (MinX, MinY, MaxX, 
 	return minX, minY, maxX, maxY
 }
 
-// Metadata is an IconVG's metadata.
 type Metadata struct {
 	ViewBox ViewBox
 
-	// Palette is a 64 color palette. When encoding, it is the suggested
-	// palette to place within the IconVG graphic. When decoding, it is either
-	// the optional palette passed to Decode, or if no optional palette was
-	// given, the suggested palette within the IconVG graphic.
+	// When encoding, it is the suggested palette to place within the IconVG
+	// graphic. When decoding, it is either the optional palette passed to Decode,
+	// or if no optional palette was given, the suggested palette within the IconVG
+	// graphic.
 	Palette [64]color.RGBA
 }
 
-// DefaultViewBox is the default ViewBox. Its values should not be modified.
+// Its values should not be modified.
 var DefaultViewBox = ViewBox{
 	MinX: -32, MinY: -32,
 	MaxX: +32, MaxY: +32,
 }
 
-// DefaultPalette is the default Palette. Its values should not be modified.
+// Its values should not be modified.
 var DefaultPalette = [64]color.RGBA{
 	{0x00, 0x00, 0x00, 0xff},
 	{0x00, 0x00, 0x00, 0xff},
@@ -162,7 +158,6 @@ var DefaultPalette = [64]color.RGBA{
 	{0x00, 0x00, 0x00, 0xff},
 }
 
-// DefaultMetadata combines the default ViewBox and the default Palette.
 var DefaultMetadata = Metadata{
 	ViewBox: DefaultViewBox,
 	Palette: DefaultPalette,

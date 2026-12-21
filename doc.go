@@ -2,15 +2,6 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-/*
-Package ivg provides rendering of IconVG icons.
-
-IconVG (github.com/google/iconvg) is a compact, binary format for simple
-vector graphics: icons, logos, glyphs and emoji.
-
-The code in this package does away with rendering the icon to an intermediate
-bitmap image and instead directly uses a vector Rasterizer interface.
-*/
 package ivg
 
 // TODO: shapes (circles, rects) and strokes? Or can we assume that content-authoring

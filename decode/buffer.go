@@ -11,10 +11,8 @@ import (
 	"github.com/vibrantgio/ivg"
 )
 
-// buffer holds an encoded IconVG graphic.
-//
 // The decodeXxx methods return the decoded value and an integer n, the number
-// of bytes that value was encoded in. They return n == 0 if an error occured.
+// of bytes that value was encoded in. They return n == 0 if an error occurred.
 type buffer []byte
 
 func (b buffer) decodeNatural() (u uint32, n int) {

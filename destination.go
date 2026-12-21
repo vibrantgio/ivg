@@ -2,11 +2,6 @@ package ivg
 
 import "image/color"
 
-// Destination handles the actions decoded from an IconVG graphic's opcodes.
-//
-// When passed to Decode, the first method called (if any) will be Reset. No
-// methods will be called at all if an error is encountered in the encoded form
-// before the metadata is fully decoded.
 type Destination interface {
 	Reset(viewbox ViewBox, palette [64]color.RGBA)
 	CSel() uint8

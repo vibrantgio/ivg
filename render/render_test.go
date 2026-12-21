@@ -19,7 +19,6 @@ func TestInvalidAlphaPremultipliedColor(t *testing.T) {
 	z.SetRasterizer(rasterizer, dst.Bounds())
 	z.Reset(ivg.ViewBox{MinX: 0.0, MinY: 0.0, MaxX: 1.0, MaxY: 1.0}, ivg.DefaultPalette)
 
-	// Fill the unit square with red.
 	z.SetCReg(0, false, ivg.RGBAColor(color.RGBA{0x55, 0x00, 0x00, 0x66}))
 	z.StartPath(0, 0.0, 0.0)
 	z.AbsLineTo(1.0, 0.0)
@@ -36,7 +35,6 @@ func TestInvalidAlphaPremultipliedColor(t *testing.T) {
 	z.AbsLineTo(0.0, 1.0)
 	z.ClosePathEndPath()
 
-	// We should see red.
 	got := dst.Pix
 	want := []byte{0x55, 0x00, 0x00, 0x66}
 	if !bytes.Equal(got, want) {

@@ -20,8 +20,7 @@ import (
 	"github.com/vibrantgio/ivg/render"
 )
 
-// overwriteTestdataFiles is temporarily set to true when adding new
-// testdataTestCases.
+// It is set to true only temporarily, when adding new testdataTestCases.
 const overwriteTestdataFiles = false
 
 func encodePNG(dstFilename string, src image.Image) error {
@@ -67,7 +66,7 @@ func checkApproxEqual(m0, m1 image.Image) error {
 			// TODO: be more principled in picking this magic threshold, other
 			// than what the difference is, in practice, in x/image/vector's
 			// fixed and floating point rasterizer?
-			const D = 0xffff * 12 / 100 // Diff threshold of 12%.
+			const D = 0xffff * 12 / 100
 
 			if diff(r0, r1) > D || diff(g0, g1) > D || diff(b0, b1) > D || diff(a0, a1) > D {
 				return fmt.Errorf("at (%d, %d):\n"+
